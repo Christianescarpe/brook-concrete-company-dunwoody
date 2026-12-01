@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { JsonLd, BASE_BUSINESS_SCHEMA, WEBSITE_SCHEMA } from '@/components/StructuredData';
+import { JsonLd, ORGANIZATION_SCHEMA, BASE_BUSINESS_SCHEMA, WEBSITE_SCHEMA } from '@/components/StructuredData';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.concretecontractordunwoody.site'),
@@ -48,7 +48,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <head>
-        <JsonLd schema={[BASE_BUSINESS_SCHEMA, WEBSITE_SCHEMA]} />
+        <JsonLd schema={[ORGANIZATION_SCHEMA, BASE_BUSINESS_SCHEMA, WEBSITE_SCHEMA]} />
       </head>
       <body className="min-h-screen flex flex-col bg-[#fbfcfd] text-slate-800">
         <Header />

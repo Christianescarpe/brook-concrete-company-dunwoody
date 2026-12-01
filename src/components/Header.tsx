@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Phone, MapPin, Menu, X, ChevronDown, Wrench, Search, HardHat } from 'lucide-react';
 import { FacebookIcon, TwitterIcon, InstagramIcon, LinkedinIcon } from '@/components/SocialIcons';
-import { COMPANY_INFO, SERVICES_LIST, LOCATIONS_LIST } from '@/data/siteData';
+import { COMPANY_NAV_INFO as COMPANY_INFO, NAV_SERVICES as SERVICES_LIST, NAV_LOCATIONS as LOCATIONS_LIST } from '@/data/navData';
 
 export default function Header() {
   const pathname = usePathname();
@@ -25,20 +25,20 @@ export default function Header() {
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
           {/* Social Icons on Left */}
           <div className="flex items-center gap-3">
-            <span className="text-slate-400 font-semibold uppercase text-[10px] tracking-wider">Follow Us:</span>
-            <div className="flex items-center gap-2.5 text-slate-500">
-              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="hover:text-amber-600 transition-colors">
+            <span className="text-slate-400 font-semibold uppercase text-[10px] tracking-wider">Dunwoody, GA:</span>
+            <div className="flex items-center gap-2.5 text-slate-500" aria-hidden="true">
+              <span className="text-slate-500">
                 <FacebookIcon className="w-3.5 h-3.5" />
-              </a>
-              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter" className="hover:text-amber-600 transition-colors">
+              </span>
+              <span className="text-slate-500">
                 <TwitterIcon className="w-3.5 h-3.5" />
-              </a>
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="hover:text-amber-600 transition-colors">
+              </span>
+              <span className="text-slate-500">
                 <InstagramIcon className="w-3.5 h-3.5" />
-              </a>
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="hover:text-amber-600 transition-colors">
+              </span>
+              <span className="text-slate-500">
                 <LinkedinIcon className="w-3.5 h-3.5" />
-              </a>
+              </span>
             </div>
           </div>
 
@@ -152,12 +152,8 @@ export default function Header() {
                 </Link>
               </li>
 
-              {/* Services Dropdown */}
-              <li
-                className="relative group"
-                onMouseEnter={() => setServicesOpen(true)}
-                onMouseLeave={() => setServicesOpen(false)}
-              >
+              {/* Services Dropdown (SSR crawlable via CSS group-hover) */}
+              <li className="relative group">
                 <Link
                   href="/concrete-services/"
                   className={`inline-flex items-center gap-1 py-4 px-5 transition-colors ${
@@ -167,36 +163,30 @@ export default function Header() {
                   }`}
                 >
                   <span>SERVICES</span>
-                  <ChevronDown className="w-3.5 h-3.5" />
+                  <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
 
-                {servicesOpen && (
-                  <div className="absolute left-0 top-full w-80 bg-[#1a2028] text-gray-200 shadow-2xl py-2 z-50 border-t-2 border-amber-500 max-h-[480px] overflow-y-auto">
+                <div className="invisible opacity-0 pointer-events-none group-hover:visible group-hover:opacity-100 group-hover:pointer-events-auto focus-within:visible focus-within:opacity-100 focus-within:pointer-events-auto transition-all duration-150 absolute left-0 top-full w-80 bg-[#1a2028] text-gray-200 shadow-2xl py-2 z-50 border-t-2 border-amber-500 max-h-[480px] overflow-y-auto">
+                  <Link
+                    href="/concrete-services/"
+                    className="block px-4 py-2.5 font-bold text-amber-400 hover:bg-amber-500 hover:text-slate-950 text-xs uppercase tracking-wider border-b border-gray-800"
+                  >
+                    All Concrete Services
+                  </Link>
+                  {SERVICES_LIST.filter(s => s.urlSlug !== '/concrete-services/').map((service) => (
                     <Link
-                      href="/concrete-services/"
-                      className="block px-4 py-2.5 font-bold text-amber-400 hover:bg-amber-500 hover:text-slate-950 text-xs uppercase tracking-wider border-b border-gray-800"
+                      key={service.urlSlug}
+                      href={service.urlSlug}
+                      className="block px-4 py-2 text-xs hover:bg-[#222933] hover:text-amber-400 transition-colors border-b border-gray-800/40"
                     >
-                      All Concrete Services
+                      {service.pageTitle}
                     </Link>
-                    {SERVICES_LIST.filter(s => s.urlSlug !== '/concrete-services/').map((service) => (
-                      <Link
-                        key={service.urlSlug}
-                        href={service.urlSlug}
-                        className="block px-4 py-2 text-xs hover:bg-[#222933] hover:text-amber-400 transition-colors border-b border-gray-800/40"
-                      >
-                        {service.pageTitle}
-                      </Link>
-                    ))}
-                  </div>
-                )}
+                  ))}
+                </div>
               </li>
 
-              {/* Service Areas Dropdown */}
-              <li
-                className="relative group"
-                onMouseEnter={() => setLocationsOpen(true)}
-                onMouseLeave={() => setLocationsOpen(false)}
-              >
+              {/* Service Areas Dropdown (SSR crawlable via CSS group-hover) */}
+              <li className="relative group">
                 <Link
                   href="/service-areas/"
                   className={`inline-flex items-center gap-1 py-4 px-5 transition-colors ${
@@ -206,28 +196,26 @@ export default function Header() {
                   }`}
                 >
                   <span>AREAS WE SERVE</span>
-                  <ChevronDown className="w-3.5 h-3.5" />
+                  <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
                 </Link>
 
-                {locationsOpen && (
-                  <div className="absolute left-0 top-full w-80 bg-[#1a2028] text-gray-200 shadow-2xl py-2 z-50 border-t-2 border-amber-500 max-h-[480px] overflow-y-auto">
+                <div className="invisible opacity-0 pointer-events-none group-hover:visible group-hover:opacity-100 group-hover:pointer-events-auto focus-within:visible focus-within:opacity-100 focus-within:pointer-events-auto transition-all duration-150 absolute left-0 top-full w-80 bg-[#1a2028] text-gray-200 shadow-2xl py-2 z-50 border-t-2 border-amber-500 max-h-[480px] overflow-y-auto">
+                  <Link
+                    href="/service-areas/"
+                    className="block px-4 py-2.5 font-bold text-amber-400 hover:bg-amber-500 hover:text-slate-950 text-xs uppercase tracking-wider border-b border-gray-800"
+                  >
+                    Service Areas Overview
+                  </Link>
+                  {LOCATIONS_LIST.map((loc) => (
                     <Link
-                      href="/service-areas/"
-                      className="block px-4 py-2.5 font-bold text-amber-400 hover:bg-amber-500 hover:text-slate-950 text-xs uppercase tracking-wider border-b border-gray-800"
+                      key={loc.urlSlug}
+                      href={loc.urlSlug}
+                      className="block px-4 py-2 text-xs hover:bg-[#222933] hover:text-amber-400 transition-colors border-b border-gray-800/40"
                     >
-                      Service Areas Overview
+                      {loc.pageTitle}
                     </Link>
-                    {LOCATIONS_LIST.map((loc) => (
-                      <Link
-                        key={loc.urlSlug}
-                        href={loc.urlSlug}
-                        className="block px-4 py-2 text-xs hover:bg-[#222933] hover:text-amber-400 transition-colors border-b border-gray-800/40"
-                      >
-                        {loc.pageTitle}
-                      </Link>
-                    ))}
-                  </div>
-                )}
+                  ))}
+                </div>
               </li>
 
               <li>
@@ -292,13 +280,13 @@ export default function Header() {
                 <Phone className="w-3.5 h-3.5" />
                 <span>{COMPANY_INFO.phoneDisplay}</span>
               </a>
-              <button
-                type="button"
-                aria-label="Search"
+              <Link
+                href="/concrete-services/"
+                aria-label="Browse Concrete Services"
                 className="p-2.5 text-gray-300 hover:text-amber-400 transition-colors"
               >
                 <Search className="w-4 h-4" />
-              </button>
+              </Link>
             </div>
           </div>
         </div>

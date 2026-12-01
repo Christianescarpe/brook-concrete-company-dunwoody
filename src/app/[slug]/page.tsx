@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { getPageBySlug, SERVICES_LIST } from '@/data/siteData';
 import { getImageForSlug } from '@/data/imageMap';
 import ServicePageTemplate from '@/components/ServicePageTemplate';
-import { JsonLd, extractFaqsFromHtml } from '@/components/StructuredData';
+import { JsonLd, extractFaqsFromHtml, buildWebPageSchema, buildFaqSchema } from '@/components/StructuredData';
 
 interface PageProps {
   params: {
@@ -89,7 +89,9 @@ export default function ServicePage({ params }: PageProps) {
   const serviceSchema = {
     '@context': 'https://schema.org',
     '@type': 'Service',
+    '@id': `${canonicalUrl}#service`,
     name: page.pageTitle,
+    serviceType: page.pageTitle,
     description: page.metaDescription,
     url: canonicalUrl,
     provider: {
@@ -97,26 +99,25 @@ export default function ServicePage({ params }: PageProps) {
     },
     areaServed: {
       '@type': 'City',
-      name: 'Dunwoody, GA',
+      name: 'Dunwoody',
+      containedInPlace: {
+        '@type': 'State',
+        name: 'Georgia',
+      },
     },
   };
 
-  const faqSchema = faqs.length > 0 ? {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map(f => ({
-      '@type': 'Question',
-      name: f.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: f.answer,
-      },
-    })),
-  } : null;
+  const webPageSchema = buildWebPageSchema({
+    url: canonicalUrl,
+    name: page.seoTitle,
+    description: page.metaDescription,
+  });
+
+  const faqSchema = buildFaqSchema(faqs);
 
   return (
     <>
-      <JsonLd schema={[breadcrumbSchema, serviceSchema]} />
+      <JsonLd schema={[breadcrumbSchema, webPageSchema, serviceSchema]} />
       {faqSchema && <JsonLd schema={faqSchema} />}
       <ServicePageTemplate
         page={page}

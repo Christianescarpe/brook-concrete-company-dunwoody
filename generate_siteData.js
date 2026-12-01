@@ -101,5 +101,30 @@ export function extractH1AndContent(html: string): { h1: string; contentWithoutH
 
 fs.mkdirSync('src/data', { recursive: true });
 fs.writeFileSync('src/data/siteData.ts', fileContent, 'utf8');
-console.log('Successfully generated src/data/siteData.ts');
+
+const navServices = services.map(s => ({ pageTitle: s.pageTitle, urlSlug: s.urlSlug }));
+const navLocations = locations.map(l => ({ pageTitle: l.pageTitle, urlSlug: l.urlSlug }));
+const navBlogs = blogs.slice(0, 3).map(b => ({ pageTitle: b.pageTitle, urlSlug: b.urlSlug }));
+
+const navFileContent = `export interface NavItem {
+  pageTitle: string;
+  urlSlug: string;
+}
+
+export const COMPANY_NAV_INFO = {
+  name: "Brook Concrete Company",
+  tagline: "Dunwoody, GA",
+  phone: "+1 (770) 764-2908",
+  phoneRaw: "+17707642908",
+  phoneDisplay: "+1 (770) 764-2908",
+  address: "1936 Cotillion Dr, Dunwoody, GA 30338, United States",
+  addressShort: "1936 Cotillion Dr, Dunwoody, GA",
+};
+
+export const NAV_SERVICES: NavItem[] = ${JSON.stringify(navServices, null, 2)};
+export const NAV_LOCATIONS: NavItem[] = ${JSON.stringify(navLocations, null, 2)};
+export const NAV_RECENT_BLOGS: NavItem[] = ${JSON.stringify(navBlogs, null, 2)};
+`;
+fs.writeFileSync('src/data/navData.ts', navFileContent, 'utf8');
+console.log('Successfully generated src/data/siteData.ts and src/data/navData.ts');
 console.log(`Services: ${services.length}, Locations: ${locations.length}, Blogs: ${blogs.length}, Total: ${cleanedPages.length}`);

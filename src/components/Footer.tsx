@@ -11,11 +11,12 @@ export default function Footer() {
   return (
     <footer className="relative bg-[#222933] text-gray-300 overflow-hidden border-t-4 border-amber-500">
       {/* Background worker watermark from the mockup on the right side */}
-      <div className="absolute right-0 bottom-0 w-80 md:w-96 h-[400px] opacity-15 pointer-events-none select-none hidden lg:block z-0 text-white">
+      <div className="absolute right-0 bottom-0 w-80 md:w-96 h-[400px] opacity-15 pointer-events-none select-none hidden lg:block z-0 text-white" aria-hidden="true">
         <Image
           src="/images/footer-worker.svg"
-          alt="Construction Worker"
+          alt=""
           fill
+          sizes="384px"
           className="object-contain object-bottom"
         />
       </div>
@@ -32,44 +33,20 @@ export default function Footer() {
             <p className="text-xs text-gray-300 leading-relaxed mb-6">
               Brook Concrete Company is a Dunwoody, GA concrete contractor serving residential and commercial property owners throughout Dunwoody, GA, and the northern Atlanta metropolitan area.
             </p>
-            {/* 4 Yellow Square Social Buttons like Mockup */}
-            <div className="flex items-center gap-2">
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-                className="w-8 h-8 bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center justify-center rounded transition-colors"
-              >
+            {/* 4 Yellow Square Brand Badges matching Mockup */}
+            <div className="flex items-center gap-2" aria-hidden="true">
+              <span className="w-8 h-8 bg-amber-500 text-slate-950 flex items-center justify-center rounded">
                 <FacebookIcon className="w-4 h-4 fill-current" />
-              </a>
-              <a
-                href="https://twitter.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Twitter"
-                className="w-8 h-8 bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center justify-center rounded transition-colors"
-              >
+              </span>
+              <span className="w-8 h-8 bg-amber-500 text-slate-950 flex items-center justify-center rounded">
                 <TwitterIcon className="w-4 h-4 fill-current" />
-              </a>
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                className="w-8 h-8 bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center justify-center rounded transition-colors"
-              >
+              </span>
+              <span className="w-8 h-8 bg-amber-500 text-slate-950 flex items-center justify-center rounded">
                 <LinkedinIcon className="w-4 h-4 fill-current" />
-              </a>
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                className="w-8 h-8 bg-amber-500 hover:bg-amber-400 text-slate-950 flex items-center justify-center rounded transition-colors"
-              >
+              </span>
+              <span className="w-8 h-8 bg-amber-500 text-slate-950 flex items-center justify-center rounded">
                 <InstagramIcon className="w-4 h-4" />
-              </a>
+              </span>
             </div>
           </div>
 

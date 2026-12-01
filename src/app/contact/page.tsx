@@ -4,17 +4,17 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Phone, MapPin, HardHat } from 'lucide-react';
 import { getPageBySlug, COMPANY_INFO, extractH1AndContent } from '@/data/siteData';
-import { JsonLd, extractFaqsFromHtml } from '@/components/StructuredData';
+import { JsonLd, extractFaqsFromHtml, buildWebPageSchema, buildFaqSchema } from '@/components/StructuredData';
 
 export const metadata: Metadata = {
   title: 'Contact Brook Concrete Company',
-  description: 'Ready to start your concrete project? Contact Brook Concrete Company for a free estimate in Dunwoody, GA.',
+  description: 'Contact Brook Concrete Company in Dunwoody, GA to request a free concrete estimate for your driveway, patio, repair or commercial project.',
   alternates: {
     canonical: 'https://www.concretecontractordunwoody.site/contact/',
   },
   openGraph: {
     title: 'Contact Brook Concrete Company',
-    description: 'Ready to start your concrete project? Contact Brook Concrete Company for a free estimate in Dunwoody, GA.',
+    description: 'Contact Brook Concrete Company in Dunwoody, GA to request a free concrete estimate for your driveway, patio, repair or commercial project.',
     url: 'https://www.concretecontractordunwoody.site/contact/',
     type: 'website',
   },
@@ -44,31 +44,25 @@ export default function ContactPage() {
   const { h1, contentWithoutH1 } = extractH1AndContent(page?.htmlContent || '');
   const displayH1 = h1 || 'Contact Brook Concrete Company in Dunwoody, GA';
   const faqs = extractFaqsFromHtml(page?.htmlContent || '');
-
-  const faqSchema = faqs.length > 0 ? {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map(f => ({
-      '@type': 'Question',
-      name: f.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: f.answer,
-      },
-    })),
-  } : null;
+  const faqSchema = buildFaqSchema(faqs);
+  const webPageSchema = buildWebPageSchema({
+    url: 'https://www.concretecontractordunwoody.site/contact/',
+    name: 'Contact Brook Concrete Company',
+    description: 'Contact Brook Concrete Company in Dunwoody, GA to request a free concrete estimate for your driveway, patio, repair or commercial project.',
+  });
 
   return (
     <div className="bg-[#fbfcfd]">
-      <JsonLd schema={breadcrumbSchema} />
+      <JsonLd schema={[breadcrumbSchema, webPageSchema]} />
       {faqSchema && <JsonLd schema={faqSchema} />}
       {/* Banner with H1 & Worker Silhouette */}
       <section className="relative bg-[#222933] text-white py-14 md:py-20 border-b border-gray-800 overflow-hidden">
-        <div className="absolute right-0 bottom-0 w-80 md:w-96 h-[300px] opacity-15 pointer-events-none hidden md:block z-0 text-white select-none">
+        <div className="absolute right-0 bottom-0 w-80 md:w-96 h-[300px] opacity-15 pointer-events-none hidden md:block z-0 text-white select-none" aria-hidden="true">
           <Image
             src="/images/footer-worker.svg"
-            alt="Construction Worker"
+            alt=""
             fill
+            sizes="384px"
             className="object-contain object-bottom"
           />
         </div>
@@ -77,18 +71,18 @@ export default function ContactPage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="inline-flex items-center gap-1.5 text-amber-400 font-extrabold text-xs uppercase tracking-widest mb-2">
-                <HardHat className="w-3.5 h-3.5" />
+                <HardHat className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Brook Concrete Company</span>
               </div>
               <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight uppercase">
                 {displayH1}
               </h1>
             </div>
-            <div className="flex items-center gap-2 text-xs text-gray-400 font-medium">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-gray-400 font-medium">
               <Link href="/" className="hover:text-amber-400 transition-colors">Home</Link>
-              <span>/</span>
+              <span aria-hidden="true">/</span>
               <span className="text-amber-400 font-bold">Contact</span>
-            </div>
+            </nav>
           </div>
         </div>
       </section>

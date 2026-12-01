@@ -4,17 +4,17 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Phone, HardHat } from 'lucide-react';
 import { getPageBySlug, COMPANY_INFO, extractH1AndContent } from '@/data/siteData';
-import { JsonLd } from '@/components/StructuredData';
+import { JsonLd, extractFaqsFromHtml, buildWebPageSchema, buildFaqSchema } from '@/components/StructuredData';
 
 export const metadata: Metadata = {
   title: 'About Brook Concrete Company',
-  description: 'Brook Concrete Company is a Dunwoody, GA concrete contractor dedicated to building durable, good-looking concrete for homes and businesses.',
+  description: 'Learn about Brook Concrete Company, a Dunwoody, GA concrete contractor focused on quality prep, honest advice and durable residential and commercial work.',
   alternates: {
     canonical: 'https://www.concretecontractordunwoody.site/about/',
   },
   openGraph: {
     title: 'About Brook Concrete Company',
-    description: 'Brook Concrete Company is a Dunwoody, GA concrete contractor dedicated to building durable, good-looking concrete for homes and businesses.',
+    description: 'Learn about Brook Concrete Company, a Dunwoody, GA concrete contractor focused on quality prep, honest advice and durable residential and commercial work.',
     url: 'https://www.concretecontractordunwoody.site/about/',
     type: 'website',
   },
@@ -43,17 +43,26 @@ export default function AboutPage() {
   const page = getPageBySlug('/about/');
   const { h1, contentWithoutH1 } = extractH1AndContent(page?.htmlContent || '');
   const displayH1 = h1 || 'About Brook Concrete Company';
+  const faqs = extractFaqsFromHtml(page?.htmlContent || '');
+  const faqSchema = buildFaqSchema(faqs);
+  const webPageSchema = buildWebPageSchema({
+    url: 'https://www.concretecontractordunwoody.site/about/',
+    name: 'About Brook Concrete Company',
+    description: 'Learn about Brook Concrete Company, a Dunwoody, GA concrete contractor focused on quality prep, honest advice and durable residential and commercial work.',
+  });
 
   return (
     <div className="bg-[#fbfcfd]">
-      <JsonLd schema={breadcrumbSchema} />
+      <JsonLd schema={[breadcrumbSchema, webPageSchema]} />
+      {faqSchema && <JsonLd schema={faqSchema} />}
       {/* 1. Header Banner with H1 & Worker Silhouette */}
       <section className="relative bg-[#222933] text-white py-14 md:py-20 border-b border-gray-800 overflow-hidden">
-        <div className="absolute right-0 bottom-0 w-80 md:w-96 h-[300px] opacity-15 pointer-events-none hidden md:block z-0 text-white select-none">
+        <div className="absolute right-0 bottom-0 w-80 md:w-96 h-[300px] opacity-15 pointer-events-none hidden md:block z-0 text-white select-none" aria-hidden="true">
           <Image
             src="/images/footer-worker.svg"
-            alt="Construction Worker"
+            alt=""
             fill
+            sizes="384px"
             className="object-contain object-bottom"
           />
         </div>
@@ -62,18 +71,18 @@ export default function AboutPage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="inline-flex items-center gap-1.5 text-amber-400 font-extrabold text-xs uppercase tracking-widest mb-2">
-                <HardHat className="w-3.5 h-3.5" />
+                <HardHat className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Brook Concrete Company</span>
               </div>
               <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight uppercase">
                 {displayH1}
               </h1>
             </div>
-            <div className="flex items-center gap-2 text-xs text-gray-400 font-medium">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-gray-400 font-medium">
               <Link href="/" className="hover:text-amber-400 transition-colors">Home</Link>
-              <span>/</span>
+              <span aria-hidden="true">/</span>
               <span className="text-amber-400 font-bold">About Us</span>
-            </div>
+            </nav>
           </div>
         </div>
       </section>
@@ -83,9 +92,10 @@ export default function AboutPage() {
         <div className="relative h-80 sm:h-[400px] rounded overflow-hidden shadow-sm border border-slate-200">
           <Image
             src="/images/team-review.webp"
-            alt={displayH1}
+            alt="Brook Concrete Company crew reviewing concrete flatwork plans in Dunwoody, GA"
             fill
             priority
+            sizes="(max-width: 896px) 100vw, 896px"
             className="object-cover"
           />
         </div>

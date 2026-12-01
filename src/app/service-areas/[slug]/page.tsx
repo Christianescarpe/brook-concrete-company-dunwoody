@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { getPageBySlug, LOCATIONS_LIST } from '@/data/siteData';
 import { getImageForSlug } from '@/data/imageMap';
 import LocationPageTemplate from '@/components/LocationPageTemplate';
-import { JsonLd, extractFaqsFromHtml } from '@/components/StructuredData';
+import { JsonLd, extractFaqsFromHtml, buildWebPageSchema, buildFaqSchema } from '@/components/StructuredData';
 
 interface LocationPageProps {
   params: {
@@ -56,6 +56,8 @@ export default function LocationPage({ params }: LocationPageProps) {
   const heroImage = getImageForSlug(slug);
   const faqs = extractFaqsFromHtml(page.htmlContent);
 
+  const cityLabel = page.pageTitle.replace(/^Concrete Contractor in\s+/i, '').trim();
+
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -75,44 +77,44 @@ export default function LocationPage({ params }: LocationPageProps) {
       {
         '@type': 'ListItem',
         position: 3,
-        name: page.pageTitle,
+        name: cityLabel,
         item: canonicalUrl,
       },
     ],
   };
 
-  const localBusinessSchema = {
+  const serviceAreaSchema = {
     '@context': 'https://schema.org',
-    '@type': 'HomeAndConstructionBusiness',
-    name: `Brook Concrete Company - ${page.pageTitle}`,
+    '@type': 'Service',
+    '@id': `${canonicalUrl}#service`,
+    name: `Concrete Contracting Services in ${cityLabel}`,
+    serviceType: 'Concrete Contractor',
+    description: page.metaDescription,
     url: canonicalUrl,
-    telephone: '+1-770-764-2908',
-    image: `https://www.concretecontractordunwoody.site${heroImage}`,
+    provider: {
+      '@id': 'https://www.concretecontractordunwoody.site/#business',
+    },
     areaServed: {
       '@type': 'City',
-      name: page.pageTitle,
-    },
-    parentOrganization: {
-      '@id': 'https://www.concretecontractordunwoody.site/#business',
+      name: cityLabel.replace(/,\s*GA$/i, ''),
+      containedInPlace: {
+        '@type': 'State',
+        name: 'Georgia',
+      },
     },
   };
 
-  const faqSchema = faqs.length > 0 ? {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map(f => ({
-      '@type': 'Question',
-      name: f.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: f.answer,
-      },
-    })),
-  } : null;
+  const webPageSchema = buildWebPageSchema({
+    url: canonicalUrl,
+    name: page.seoTitle,
+    description: page.metaDescription,
+  });
+
+  const faqSchema = buildFaqSchema(faqs);
 
   return (
     <>
-      <JsonLd schema={[breadcrumbSchema, localBusinessSchema]} />
+      <JsonLd schema={[breadcrumbSchema, webPageSchema, serviceAreaSchema]} />
       {faqSchema && <JsonLd schema={faqSchema} />}
       <LocationPageTemplate
         page={page}

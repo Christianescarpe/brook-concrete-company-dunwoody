@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ChevronRight, Calendar, User, ArrowRight } from 'lucide-react';
-import { BLOGS_LIST } from '@/data/siteData';
+import { NAV_RECENT_BLOGS } from '@/data/navData';
 
 const whyItems = [
   {
@@ -26,7 +26,7 @@ const whyItems = [
 
 export default function WhyChooseUs() {
   const [openIndex, setOpenIndex] = useState<number>(1);
-  const latestArticles = BLOGS_LIST.slice(0, 3);
+  const latestArticles = NAV_RECENT_BLOGS;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
@@ -47,6 +47,7 @@ export default function WhyChooseUs() {
               <div key={idx} className="rounded overflow-hidden border border-slate-200">
                 <button
                   type="button"
+                  aria-expanded={isOpen}
                   onClick={() => setOpenIndex(isOpen ? -1 : idx)}
                   className={`w-full text-left px-5 py-3.5 flex items-center justify-between font-extrabold text-xs sm:text-sm tracking-wide transition-colors ${
                     isOpen
@@ -56,6 +57,7 @@ export default function WhyChooseUs() {
                 >
                   <div className="flex items-center gap-2">
                     <ChevronRight
+                      aria-hidden="true"
                       className={`w-4 h-4 transition-transform duration-200 ${
                         isOpen ? 'rotate-90 text-slate-950 stroke-[3]' : 'text-slate-600'
                       }`}
@@ -64,11 +66,13 @@ export default function WhyChooseUs() {
                   </div>
                 </button>
 
-                {isOpen && (
-                  <div className="p-5 bg-white text-slate-700 text-xs sm:text-sm leading-relaxed border-t border-slate-200">
-                    <p>{item.content}</p>
-                  </div>
-                )}
+                <div
+                  className={`${
+                    isOpen ? 'block' : 'hidden'
+                  } p-5 bg-white text-slate-700 text-xs sm:text-sm leading-relaxed border-t border-slate-200`}
+                >
+                  <p>{item.content}</p>
+                </div>
               </div>
             );
           })}

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { getPageBySlug } from '@/data/siteData';
 import { getImageForSlug } from '@/data/imageMap';
 import LocationPageTemplate from '@/components/LocationPageTemplate';
-import { JsonLd, extractFaqsFromHtml } from '@/components/StructuredData';
+import { JsonLd, extractFaqsFromHtml, buildWebPageSchema, buildFaqSchema } from '@/components/StructuredData';
 
 export const metadata: Metadata = {
   title: 'Concrete Contractor Service Areas',
@@ -48,23 +48,16 @@ export default function ServiceAreasHubPage() {
 
   const heroImage = getImageForSlug('/service-areas/');
   const faqs = extractFaqsFromHtml(page.htmlContent);
-
-  const faqSchema = faqs.length > 0 ? {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map(f => ({
-      '@type': 'Question',
-      name: f.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: f.answer,
-      },
-    })),
-  } : null;
+  const faqSchema = buildFaqSchema(faqs);
+  const webPageSchema = buildWebPageSchema({
+    url: 'https://www.concretecontractordunwoody.site/service-areas/',
+    name: 'Concrete Contractor Service Areas',
+    description: 'Brook Concrete Company serves Dunwoody, Sandy Springs, Brookhaven, Chamblee, Doraville, Peachtree Corners, Norcross, Roswell, and Johns Creek, GA.',
+  });
 
   return (
     <>
-      <JsonLd schema={breadcrumbSchema} />
+      <JsonLd schema={[breadcrumbSchema, webPageSchema]} />
       {faqSchema && <JsonLd schema={faqSchema} />}
       <LocationPageTemplate
         page={page}

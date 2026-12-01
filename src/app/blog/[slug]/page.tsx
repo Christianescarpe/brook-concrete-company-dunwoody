@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Phone, ArrowLeft, ArrowRight, HardHat } from 'lucide-react';
 import { getPageBySlug, BLOGS_LIST, COMPANY_INFO, extractH1AndContent } from '@/data/siteData';
 import { getImageForSlug } from '@/data/imageMap';
-import { JsonLd, extractFaqsFromHtml } from '@/components/StructuredData';
+import { JsonLd, extractFaqsFromHtml, buildWebPageSchema, buildFaqSchema } from '@/components/StructuredData';
 
 interface BlogPageProps {
   params: {
@@ -90,57 +90,54 @@ export default function BlogPostPage({ params }: BlogPageProps) {
   const articleSchema = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
+    '@id': `${canonicalUrl}#article`,
     headline: post.pageTitle,
     description: post.metaDescription,
     image: `https://www.concretecontractordunwoody.site${heroImage}`,
-    mainEntityOfPage: canonicalUrl,
+    mainEntityOfPage: {
+      '@id': `${canonicalUrl}#webpage`,
+    },
     publisher: {
-      '@id': 'https://www.concretecontractordunwoody.site/#business',
+      '@id': 'https://www.concretecontractordunwoody.site/#organization',
     },
     author: {
-      '@type': 'Organization',
-      name: 'Brook Concrete Company',
-      url: 'https://www.concretecontractordunwoody.site/',
+      '@id': 'https://www.concretecontractordunwoody.site/#organization',
     },
   };
 
-  const faqSchema = faqs.length > 0 ? {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map(f => ({
-      '@type': 'Question',
-      name: f.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: f.answer,
-      },
-    })),
-  } : null;
+  const webPageSchema = buildWebPageSchema({
+    url: canonicalUrl,
+    name: post.seoTitle,
+    description: post.metaDescription,
+  });
+
+  const faqSchema = buildFaqSchema(faqs);
 
   return (
     <div className="bg-[#fbfcfd]">
-      <JsonLd schema={[breadcrumbSchema, articleSchema]} />
+      <JsonLd schema={[breadcrumbSchema, webPageSchema, articleSchema]} />
       {faqSchema && <JsonLd schema={faqSchema} />}
       {/* Banner with H1 & Worker Silhouette */}
       <section className="relative bg-[#222933] text-white py-14 md:py-20 border-b border-gray-800 overflow-hidden">
-        <div className="absolute right-0 bottom-0 w-80 md:w-96 h-[300px] opacity-15 pointer-events-none hidden md:block z-0 text-white select-none">
+        <div className="absolute right-0 bottom-0 w-80 md:w-96 h-[300px] opacity-15 pointer-events-none hidden md:block z-0 text-white select-none" aria-hidden="true">
           <Image
             src="/images/footer-worker.svg"
-            alt="Construction Worker"
+            alt=""
             fill
+            sizes="384px"
             className="object-contain object-bottom"
           />
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8">
           <div className="max-w-4xl">
-            <div className="flex items-center gap-2 text-xs text-gray-400 mb-3 font-semibold">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-gray-400 mb-3 font-semibold">
               <Link href="/" className="hover:text-amber-400">Home</Link>
-              <span>/</span>
+              <span aria-hidden="true">/</span>
               <Link href="/blog/" className="hover:text-amber-400">Blog</Link>
-              <span>/</span>
+              <span aria-hidden="true">/</span>
               <span className="text-amber-400 truncate">{post.pageTitle}</span>
-            </div>
+            </nav>
 
             {/* Single H1 in hero section */}
             <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight uppercase leading-tight">
@@ -162,6 +159,7 @@ export default function BlogPostPage({ params }: BlogPageProps) {
                 alt={displayH1}
                 fill
                 priority
+                sizes="(max-width: 1024px) 100vw, 800px"
                 className="object-cover"
               />
             </div>

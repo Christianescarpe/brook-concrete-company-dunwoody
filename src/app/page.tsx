@@ -10,10 +10,10 @@ import {
   Wrench,
   CheckCircle2,
 } from 'lucide-react';
-import { COMPANY_INFO, LOCATIONS_LIST, getPageBySlug, extractH1AndContent } from '@/data/siteData';
+import { COMPANY_INFO, LOCATIONS_LIST, SERVICES_LIST, getPageBySlug, extractH1AndContent } from '@/data/siteData';
 import ProjectGallery from '@/components/ProjectGallery';
 import WhyChooseUs from '@/components/WhyChooseUs';
-import { JsonLd, extractFaqsFromHtml } from '@/components/StructuredData';
+import { JsonLd, extractFaqsFromHtml, buildWebPageSchema, buildFaqSchema } from '@/components/StructuredData';
 
 export const metadata: Metadata = {
   title: 'Concrete Contractor Dunwoody GA',
@@ -36,22 +36,16 @@ export default function HomePage() {
   const { h1, contentWithoutH1 } = extractH1AndContent(homeData?.htmlContent || '');
   const displayH1 = h1 || 'Concrete Contractor in Dunwoody, GA';
   const faqs = extractFaqsFromHtml(homeData?.htmlContent || '');
-
-  const faqSchema = faqs.length > 0 ? {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map(f => ({
-      '@type': 'Question',
-      name: f.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: f.answer,
-      },
-    })),
-  } : null;
+  const webPageSchema = buildWebPageSchema({
+    url: 'https://www.concretecontractordunwoody.site/',
+    name: 'Concrete Contractor Dunwoody GA',
+    description: 'Brook Concrete Company is a Dunwoody, GA concrete contractor for driveways, patios, stamped concrete and repairs. Call for a free estimate.',
+  });
+  const faqSchema = buildFaqSchema(faqs);
 
   return (
     <div className="bg-white text-slate-900">
+      <JsonLd schema={webPageSchema} />
       {faqSchema && <JsonLd schema={faqSchema} />}
       {/* =========================================================================
           1. HERO SECTION (Dark charcoal background, double worker silhouette, single H1)
@@ -60,20 +54,22 @@ export default function HomePage() {
         <div className="absolute inset-0 z-0">
           <Image
             src="/images/hero-1.webp"
-            alt={displayH1}
+            alt="Concrete contractor pouring residential and commercial flatwork in Dunwoody, GA"
             fill
             priority
+            sizes="100vw"
             className="object-cover object-center opacity-25 mix-blend-luminosity scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#1c222b] via-[#222933]/90 to-transparent" />
         </div>
 
         {/* Double Worker Silhouette from Mockup (Right Side) */}
-        <div className="absolute right-4 md:right-12 bottom-0 w-[340px] md:w-[460px] lg:w-[540px] h-[360px] md:h-[480px] lg:h-[540px] text-gray-200 pointer-events-none hidden md:block z-10 select-none">
+        <div className="absolute right-4 md:right-12 bottom-0 w-[340px] md:w-[460px] lg:w-[540px] h-[360px] md:h-[480px] lg:h-[540px] text-gray-200 pointer-events-none hidden md:block z-10 select-none" aria-hidden="true">
           <Image
             src="/images/hero-workers.svg"
-            alt="Construction Builders"
+            alt=""
             fill
+            sizes="540px"
             className="object-contain object-bottom drop-shadow-2xl"
           />
         </div>
@@ -157,8 +153,9 @@ export default function HomePage() {
               <div className="relative h-56 w-full overflow-hidden bg-slate-100">
                 <Image
                   src="/images/driveway-luxury.webp"
-                  alt="Custom Residential Driveways"
+                  alt="Custom residential concrete driveway installation in Dunwoody, GA"
                   fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -187,8 +184,9 @@ export default function HomePage() {
               <div className="relative h-56 w-full overflow-hidden bg-slate-100">
                 <Image
                   src="/images/patio-deck.webp"
-                  alt="Outdoor Living Patios"
+                  alt="Outdoor concrete patio and backyard entertaining deck in Dunwoody, GA"
                   fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -217,8 +215,9 @@ export default function HomePage() {
               <div className="relative h-56 w-full overflow-hidden bg-slate-100">
                 <Image
                   src="/images/patio-pavers.webp"
-                  alt="Stamped and Decorative Concrete"
+                  alt="Stamped and decorative concrete patio replicating natural slate in Dunwoody, GA"
                   fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -335,40 +334,70 @@ export default function HomePage() {
       </section>
 
       {/* =========================================================================
-          8. AREAS WE PROUDLY SERVE GRID (Links to all 9 locations)
+          8. ALL CONCRETE SERVICES DIRECTORY & AREAS WE PROUDLY SERVE GRID
           ========================================================================= */}
       <section className="py-16 bg-[#f8f9fb] border-t border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8">
-          <div className="text-center max-w-xl mx-auto mb-10">
-            <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight uppercase">
-              DUNWOODY &amp; SURROUNDING COMMUNITIES
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-16">
+          <div>
+            <div className="text-center max-w-xl mx-auto mb-10">
+              <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight uppercase">
+                OUR CONCRETE SERVICES IN DUNWOODY, GA
+              </div>
+              <div className="w-16 h-1 bg-amber-500 mx-auto mt-3 mb-3" />
+              <p className="text-xs sm:text-sm text-slate-600">
+                Explore our full range of residential, decorative, structural, and commercial concrete services.
+              </p>
             </div>
-            <div className="w-16 h-1 bg-amber-500 mx-auto mt-3 mb-3" />
-            <p className="text-xs sm:text-sm text-slate-600">
-              Reliable concrete services across Dunwoody and north Atlanta communities.
-            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {SERVICES_LIST.map((srv) => (
+                <Link
+                  key={srv.urlSlug}
+                  href={srv.urlSlug}
+                  className="flex items-center justify-between p-4 bg-white rounded border border-slate-200 hover:border-amber-500 hover:bg-amber-50/20 transition-all group shadow-sm"
+                >
+                  <span className="flex items-center gap-2 font-bold text-xs sm:text-sm text-slate-800 group-hover:text-amber-600">
+                    <Wrench className="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true" />
+                    <span>{srv.pageTitle}</span>
+                  </span>
+                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {LOCATIONS_LIST.map((loc) => (
-              <Link
-                key={loc.urlSlug}
-                href={loc.urlSlug}
-                className="flex items-center justify-between p-4 bg-white rounded border border-slate-200 hover:border-amber-500 hover:bg-amber-50/20 transition-all group shadow-sm"
-              >
-                <span className="flex items-center gap-2 font-bold text-xs sm:text-sm text-slate-800 group-hover:text-amber-600">
-                  <MapPin className="w-4 h-4 text-amber-500 shrink-0" />
-                  <span>{loc.pageTitle}</span>
-                </span>
-                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            ))}
+          <div className="pt-8 border-t border-slate-200">
+            <div className="text-center max-w-xl mx-auto mb-10">
+              <div className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight uppercase">
+                DUNWOODY &amp; SURROUNDING COMMUNITIES
+              </div>
+              <div className="w-16 h-1 bg-amber-500 mx-auto mt-3 mb-3" />
+              <p className="text-xs sm:text-sm text-slate-600">
+                Reliable concrete services across Dunwoody and north Atlanta communities.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {LOCATIONS_LIST.map((loc) => (
+                <Link
+                  key={loc.urlSlug}
+                  href={loc.urlSlug}
+                  className="flex items-center justify-between p-4 bg-white rounded border border-slate-200 hover:border-amber-500 hover:bg-amber-50/20 transition-all group shadow-sm"
+                >
+                  <span className="flex items-center gap-2 font-bold text-xs sm:text-sm text-slate-800 group-hover:text-amber-600">
+                    <MapPin className="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true" />
+                    <span>{loc.pageTitle}</span>
+                  </span>
+                  <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-amber-600 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
       {/* =========================================================================
-          9. FINAL PHONE CTA BANNER (Call button only)
+          9. FINAL PHONE & CONTACT CTA BANNER
           ========================================================================= */}
       <section className="py-16 bg-amber-500 text-slate-950">
         <div className="max-w-4xl mx-auto px-4 sm:px-8 text-center">
@@ -376,7 +405,10 @@ export default function HomePage() {
             Ready To Start Your Concrete Project?
           </div>
           <p className="text-xs sm:text-base text-slate-950 max-w-xl mx-auto mb-8 font-medium leading-relaxed">
-            Contact Brook Concrete Company today to schedule your complimentary consultation and site evaluation in Dunwoody, GA.
+            <Link href="/contact/" className="underline font-bold hover:text-slate-800">
+              Contact Brook Concrete Company
+            </Link>{' '}
+            today to schedule your complimentary consultation and site evaluation in Dunwoody, GA.
           </p>
           <a
             href={`tel:${COMPANY_INFO.phoneRaw}`}

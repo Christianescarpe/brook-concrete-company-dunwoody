@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -11,7 +9,7 @@ import {
   Wrench,
   CheckCircle2,
 } from 'lucide-react';
-import { COMPANY_INFO, LOCATIONS_LIST, PageData, extractH1AndContent } from '@/data/siteData';
+import { COMPANY_INFO, LOCATIONS_LIST, SERVICES_LIST, PageData, extractH1AndContent } from '@/data/siteData';
 import ProjectGallery from '@/components/ProjectGallery';
 import WhyChooseUs from '@/components/WhyChooseUs';
 
@@ -35,28 +33,44 @@ export default function LocationPageTemplate({
         <div className="absolute inset-0 z-0">
           <Image
             src={heroImage}
-            alt={displayH1}
+            alt={`${displayH1} - Brook Concrete Company`}
             fill
             priority
+            sizes="100vw"
             className="object-cover object-center opacity-25 mix-blend-luminosity scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#1c222b] via-[#222933]/90 to-transparent" />
         </div>
 
         {/* Double Worker Silhouette from Mockup (Right Side) */}
-        <div className="absolute right-4 md:right-12 bottom-0 w-[340px] md:w-[460px] lg:w-[540px] h-[360px] md:h-[480px] lg:h-[540px] text-gray-200 pointer-events-none hidden md:block z-10 select-none">
+        <div className="absolute right-4 md:right-12 bottom-0 w-[340px] md:w-[460px] lg:w-[540px] h-[360px] md:h-[480px] lg:h-[540px] text-gray-200 pointer-events-none hidden md:block z-10 select-none" aria-hidden="true">
           <Image
             src="/images/hero-workers.svg"
-            alt="Construction Builders"
+            alt=""
             fill
+            sizes="540px"
             className="object-contain object-bottom drop-shadow-2xl"
           />
         </div>
 
         <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-8">
           <div className="max-w-2xl lg:max-w-3xl">
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-gray-400 font-semibold mb-4">
+              <Link href="/" className="hover:text-amber-400 transition-colors">Home</Link>
+              <span aria-hidden="true">/</span>
+              {page.urlSlug === '/service-areas/' ? (
+                <span className="text-amber-400">Service Areas</span>
+              ) : (
+                <>
+                  <Link href="/service-areas/" className="hover:text-amber-400 transition-colors">Service Areas</Link>
+                  <span aria-hidden="true">/</span>
+                  <span className="text-amber-400">{page.pageTitle}</span>
+                </>
+              )}
+            </nav>
+
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-500/15 border border-amber-500/40 rounded-full text-amber-400 font-black text-xs uppercase tracking-widest mb-4">
-              <HardHat className="w-3.5 h-3.5" />
+              <HardHat className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Brook Concrete Company • {page.pageTitle}</span>
             </div>
 
@@ -121,8 +135,9 @@ export default function LocationPageTemplate({
               <div className="relative h-56 w-full overflow-hidden bg-slate-100">
                 <Image
                   src="/images/driveway-luxury.webp"
-                  alt="Custom Residential Driveways"
+                  alt="Custom residential concrete driveway installation in Dunwoody and North Atlanta"
                   fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -150,8 +165,9 @@ export default function LocationPageTemplate({
               <div className="relative h-56 w-full overflow-hidden bg-slate-100">
                 <Image
                   src="/images/patio-deck.webp"
-                  alt="Outdoor Living Patios"
+                  alt="Custom backyard concrete patio and outdoor living area in North Georgia"
                   fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover hover:scale-105 transition-transform duration-500"
                 />
               </div>
@@ -179,8 +195,9 @@ export default function LocationPageTemplate({
               <div className="relative h-56 w-full overflow-hidden bg-slate-100">
                 <Image
                   src="/images/patio-pavers.webp"
-                  alt="Stamped and Decorative Concrete"
+                  alt="Stamped and decorative concrete patio finish replicating natural stone"
                   fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover hover:scale-105 transition-transform duration-500"
                 />
               </div>

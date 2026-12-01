@@ -5,17 +5,17 @@ import Image from 'next/image';
 import { ArrowRight, Phone, HardHat } from 'lucide-react';
 import { BLOGS_LIST, COMPANY_INFO } from '@/data/siteData';
 import { getImageForSlug } from '@/data/imageMap';
-import { JsonLd } from '@/components/StructuredData';
+import { JsonLd, buildWebPageSchema } from '@/components/StructuredData';
 
 export const metadata: Metadata = {
-  title: 'Blog',
-  description: 'Articles and guides from Brook Concrete Company in Dunwoody, GA.',
+  title: 'Concrete Guides & Articles in Dunwoody, GA',
+  description: 'Practical concrete guides, driveway and patio cost breakdowns, curing timelines, and slab thickness advice from Brook Concrete Company in Dunwoody, GA.',
   alternates: {
     canonical: 'https://www.concretecontractordunwoody.site/blog/',
   },
   openGraph: {
-    title: 'Blog',
-    description: 'Articles and guides from Brook Concrete Company in Dunwoody, GA.',
+    title: 'Concrete Guides & Articles in Dunwoody, GA',
+    description: 'Practical concrete guides, driveway and patio cost breakdowns, curing timelines, and slab thickness advice from Brook Concrete Company in Dunwoody, GA.',
     url: 'https://www.concretecontractordunwoody.site/blog/',
     type: 'website',
   },
@@ -40,33 +40,47 @@ const breadcrumbSchema = {
   ],
 };
 
+const webPageSchema = buildWebPageSchema({
+  url: 'https://www.concretecontractordunwoody.site/blog/',
+  name: 'Concrete Guides & Articles in Dunwoody, GA',
+  description: 'Practical concrete guides, driveway and patio cost breakdowns, curing timelines, and slab thickness advice from Brook Concrete Company in Dunwoody, GA.',
+});
+
 export default function BlogHubPage() {
   return (
     <div className="bg-[#fbfcfd]">
-      <JsonLd schema={breadcrumbSchema} />
+      <JsonLd schema={[breadcrumbSchema, webPageSchema]} />
       {/* Banner with Worker Silhouette */}
       <section className="relative bg-[#222933] text-white py-14 md:py-20 border-b border-gray-800 overflow-hidden">
-        <div className="absolute right-0 bottom-0 w-80 md:w-96 h-[300px] opacity-15 pointer-events-none hidden md:block z-0 text-white select-none">
+        <div className="absolute right-0 bottom-0 w-80 md:w-96 h-[300px] opacity-15 pointer-events-none hidden md:block z-0 text-white select-none" aria-hidden="true">
           <Image
             src="/images/footer-worker.svg"
-            alt="Construction Worker"
+            alt=""
             fill
+            sizes="384px"
             className="object-contain object-bottom"
           />
         </div>
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-1.5 text-amber-400 font-extrabold text-xs uppercase tracking-widest mb-2">
-              <HardHat className="w-3.5 h-3.5" />
-              <span>Brook Concrete Company</span>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="max-w-3xl">
+              <div className="inline-flex items-center gap-1.5 text-amber-400 font-extrabold text-xs uppercase tracking-widest mb-2">
+                <HardHat className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Brook Concrete Company</span>
+              </div>
+              <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight uppercase mb-4">
+                Concrete Blog &amp; Knowledge Base
+              </h1>
+              <p className="text-gray-300 text-sm sm:text-base leading-relaxed">
+                Dunwoody, GA Concrete Articles, Cost Guides &amp; Engineering Tips
+              </p>
             </div>
-            <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight uppercase mb-4">
-              Blog &amp; Knowledge Base
-            </h1>
-            <p className="text-gray-300 text-sm sm:text-base leading-relaxed">
-              Dunwoody, GA Concrete Articles, Cost Guides &amp; Engineering Tips
-            </p>
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-gray-400 font-medium shrink-0">
+              <Link href="/" className="hover:text-amber-400 transition-colors">Home</Link>
+              <span aria-hidden="true">/</span>
+              <span className="text-amber-400 font-bold">Blog</span>
+            </nav>
           </div>
         </div>
       </section>

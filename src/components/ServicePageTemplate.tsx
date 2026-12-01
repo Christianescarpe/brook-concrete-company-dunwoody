@@ -1,5 +1,3 @@
-'use client';
-
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -31,13 +29,19 @@ export default function ServicePageTemplate({
           <h1 className="text-xl sm:text-2xl font-black text-slate-900 uppercase tracking-tight">
             {displayH1}
           </h1>
-          <div className="text-xs text-gray-500 font-medium flex items-center gap-1.5 shrink-0">
+          <nav aria-label="Breadcrumb" className="text-xs text-gray-500 font-medium flex items-center gap-1.5 shrink-0">
             <Link href="/" className="hover:text-amber-500 transition-colors">Home</Link>
-            <span>|</span>
-            <Link href="/concrete-services/" className="hover:text-amber-500 transition-colors">Services</Link>
-            <span>|</span>
-            <span className="text-slate-800 font-semibold">{page.pageTitle}</span>
-          </div>
+            <span aria-hidden="true">|</span>
+            {page.urlSlug === '/concrete-services/' ? (
+              <span className="text-slate-800 font-semibold">Concrete Services</span>
+            ) : (
+              <>
+                <Link href="/concrete-services/" className="hover:text-amber-500 transition-colors">Services</Link>
+                <span aria-hidden="true">|</span>
+                <span className="text-slate-800 font-semibold">{page.pageTitle}</span>
+              </>
+            )}
+          </nav>
         </div>
       </div>
 
@@ -104,8 +108,8 @@ export default function ServicePageTemplate({
                 </div>
               </div>
 
-              {/* Phone CTA button */}
-              <div className="mt-6">
+              {/* Phone & Contact CTA buttons */}
+              <div className="mt-6 space-y-2.5">
                 <a
                   href={`tel:${COMPANY_INFO.phoneRaw}`}
                   className="w-full inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-3 px-4 rounded-sm text-xs uppercase tracking-wider transition-colors pulse-phone"
@@ -113,6 +117,12 @@ export default function ServicePageTemplate({
                   <Phone className="w-4 h-4 fill-current" />
                   <span>Call {COMPANY_INFO.phoneDisplay}</span>
                 </a>
+                <Link
+                  href="/contact/"
+                  className="w-full inline-flex items-center justify-center bg-[#222933] hover:bg-slate-800 text-white font-bold py-2.5 px-4 rounded-sm text-xs uppercase tracking-wider transition-colors"
+                >
+                  Contact Our Dunwoody Team
+                </Link>
               </div>
             </div>
           </aside>
